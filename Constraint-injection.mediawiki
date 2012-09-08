@@ -1,0 +1,64 @@
+Constraint injection is a use of [[Query Rewriting|query rewriting]] which capitolizes on [[Query Rewriting#virtualGraph|OPTIONAL]]s to create a virtual graph tailored to the requestor's credentials.
+RDF rules systems of sufficient expressivity can record policy associated with access to a graph pattern. Imagine a degenerate case where the graph pattern is access to a simple predicate, '''obs:medication'''.
+Per the [http://www.oasis-open.org/committees/document.php?document_id=32444 Cross-Enterprise Security and Privacy Authorization (XSPA) Profile of XACML], meta-information about a patient's prescriptions is described under the HL7 category ''medication''. A query service may share a graph which looks like:
+
+<pre>
+{ ?p   obs:medication ?med .
+  ?med rdfs:label     ?takes . }
+</pre>
+
+The access control policy, backed by some graph associating requestors with particular entitlements, looks like:
+
+<pre>
+{ ?acl acls:entitles  ?_requester .
+  ?acl acls:includes  hl7:medication }
+</pre>
+
+A deduction rule (in SPARQL) which captures this:
+<pre>
+CONSTRUCT {
+  ?p   obs:patientId ?id .
+  ?p   obs:medication ?med .
+  ?med rdfs:label     ?takes .
+} WHERE {
+  ?p   hosp:ID       ?id .
+  OPTIONAL {
+    ?p     encounters:prescription ?presc .
+    ?presc medications:salesName   ?takes .
+    ?acl   acls:entitles  ?_requester .
+    ?acl   acls:includes  hl7:medication }
+  }
+}
+</pre>
+allows the system to project the medication information only if the requestor has sufficient privilege.
+Such a requestor can send a request for privileged information along with some credentials via e.g. HTTP authentication or a known client-side SSL certificate. A requester querying for patients prescribed '''buproprion''' (perhaps seeking subjects for a clinical trial), which includes a secured portion of the graph:
+<pre>
+SSL client 12345678 sends
+SELECT ?p {
+  ?p   obs:patientId ?id .
+  ?p   obs:medication  med:buproprion.
+}
+</pre>
+The rewrite embeds that constraint and with the portion of the graph referencing '''obs:medication''':
+<pre>
+SELECT ?p {
+  ?p     encounters:prescription ?presc .
+  ?presc medications:salesName   med:buproprion .
+  ?acl   acls:entitles           12345678 .
+  ?acl   acls:includes           hl7:medication .
+}
+</pre>
+Which ends up in the lap of the SQL engine:
+<pre>
+SELECT CONCAT("http://hosp.example/db/", p_ID)
+  FROM Encounters AS p
+       INNER JOIN Medications AS presc ON presc.ID=p.prescription
+       INNER JOIN Acls AS acl ON acl.entitles="12345678"
+                             AND acl.includes="hl7_med"
+</pre>
+
+== Advantages ==
+This approach allows one to push the enforcement downstream arbitrarily, as far as the relational database in the above example. There is effectively no performance penalty as query transformation is trivial compared to query execution on any interesting query. The expressivity of constraints seems to be appropriate for maintenance as the constraints are adjacent to the query patterns they enable.
+
+== Disadvantages ==
+This does not leverage any existing technology (e.g. XACML) to enforce the policy.
