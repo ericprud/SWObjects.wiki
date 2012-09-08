@@ -1,0 +1,179 @@
+[[Image:MediaWikiSidebarLogo.png]] <big>'''SWObjects Semantic Web Library - Compilation'''</big>
+
+Start by checking out the swobjects library:
+<pre>
+svn co https://swobjects.svn.sourceforge.net/svnroot/swobjects/trunk swobjects
+</pre>
+This checks out the main branch ('''trunk''' in svn parlance) into a newly-created '''swobjects''' directory.
+You can choose the functionality you want, and thereby, the requirements:
+<table>
+<tr><th>core</th><th>SPARQL language</th><th>SQL access</th><th>language extensions</th><th>package</th></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>☐</td><td>C compiler</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>☐</td><td>boost</td></tr>
+<tr><td>☐</td><td>☐</td><td>☑</td><td>☐</td><td>MySQL</td></tr>
+<tr><td>☐</td><td>☐</td><td>☐</td><td>☑</td><td>flex/bison</td></tr>
+</table>
+
+'''Debian''': Installing all of these is fairly trivial: ''sudo apt-get install libboost-dev bison flex libmysqlclient-dev''.<br/>
+'''Mac OS X''': You can [[http://www.macports.org/install.php install MacPorts]] and ''sudo /opt/local/bin/port install boost'' (about 1 hour 'cause MacPorts builds everything from source).<br/>
+'''Windows''': See the following sections on getting [[#win-mysql|MySQL]], [[#win-boost|Boost]], [[#win-bison|Bison/Flex]].
+
+== C compiler ==
+Any modern g++ will work. SWObjects for windows compiles with Visual Studio 8, and presumably, later.
+
+== MySQL ==
+'''<span id="deb-mysql">Debian</span>''': apt-get install mysql-dev<br/>
+'''<span id="win-mysql">Windows</span>''': Install [[http://dev.mysql.com/downloads/mysql/5.5.html Win32 MSI Installer]] (or 64-bit, if you are using MS Developer Studio 2010 on a 64 bit machine) and select "Custom" to enable "Developer Components". (You may want to install a server to play with as well.) You must add the newly created directory to Developer Studio's ''Tools::Options::Projects and Solutions::VC++ Directories::Include Files'': ''C:\Program Files\MySQL\MySQL Server 5.5\include'' and add ''\lib'' to the Library Files. The 32bit binaries may appear instead in <code>C:\Program Files\...</code>.
+
+In order to run your compiled executable, you must copy ''libmysql.dll'' and ''libmysql.pdb'' to a directory in your path. You can copy them to ''C:\Program Files\MySQL\MySQL Server 5.5\bin'' if you let the MySQL installer put that directory in the path. Install shield may not give you permission to do this from the command line, in which case you can use the Windows Explorer (Windows key + 'E').
+
+== bison/flex ==
+'''Debian''': ''sudo apt-get install bison flex''.<br/>
+'''<span id="win-bison">Windows</span>''': Run the [[http://gnuwin32.sourceforge.net/packages/bison.htm GnuWin32 Bison Setup]] and [[http://gnuwin32.sourceforge.net/packages/flex.htm GnuWin32 FlexSetup]] and install into C:\GnuWin32. (If you include spaces in the directory name, e.g. the default ''C:\Program FilesGnuWin32\'', you will see "m4: cannot open `File\GnuWin32/share/bison': No such file or directory".) Cygwin may have an older bison, see [[#Bison_2_vs._Bison_1|Bison 2 vs. Bison 1]]. You can install [http://www.cygwin.com/setup.exe CygWin] and select bison and flex from the developer tools. 
+
+=== Warnings ===
+The flex templates generate <code>suggest parentheses around ‘&&’ within ‘||’</code> warnings if you turn the warnings all the way up. You can avoid this by patching the template <code>/usr/share/bison/location.cc</code> line 121 to include disambiguating parens:
+
+<pre>
+-        || pos1.filename && pos2.filename && *pos1.filename == *pos2.filename)
++        || (pos1.filename && pos2.filename && *pos1.filename == *pos2.filename))
+</pre>
+
+== Boost ==
+
+'''<span id="deb-boost">Debian</span>''': ''apt-get install libboost-dev''<br/>
+'''<span id="win-boost">Windows</span>''': Run the [http://www.boostpro.com/download boostpro installer], accept defaults for download source, and in the 4th dialog, select a version of Visual Studo and the ''Multithreaded'' and ''Multithreaded debug'' [http://www.boost.org/doc/libs/1_44_0/more/getting_started/unix-variants.html#library-naming variants]. This installer doesn't know what you've already installed (you have to keep track) and no ETA (maybe 20 mininutes downloading over a cable modem, 5 minutes unpacking). The libraries have been tested with Visual Studio 2005/MSVC++8.0 and Visual Studio 2008/MSVC++9.0. ''Help::About Visual Studio'' will tell you the version of the C++ compiler you are running.<br/>
+You can minimize the time (5 mins) and space (275M): in the 5th dialog, expand e.g. Boos Filesystem/VC8.0 and select Multithreaded (debug) DLL.
+<span style="color:#ff0000">As of 1 Nov 2009, the boostpro 1.40 setup excludes some VC8 libraries.</span> This table shows you what you need now and what SWObjects may need later:
+
+<table>
+<tr><th>now</th><th>later</th><th>skip</th><th>package</th></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>DateTime</td></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>Filesystem</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>Graph</td></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>IOStreams</td></tr>
+<tr><td>☐</td><td>☐</td><td>☑</td><td>Math</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>ProgramOptions</td></tr>
+<tr><td>☐</td><td>☐</td><td>☑</td><td>Python, Serialization</td></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>Regex</td></tr>
+<tr><td>☐</td><td>☐</td><td>☑</td><td>Serialization</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>Serialization (wide char)</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>Signals</td></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>System</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>Test (execution monitor)</td></tr>
+<tr><td>☐</td><td>☑</td><td>☐</td><td>Test (test execution monitor)</td></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>Test (unit test framework)</td></tr>
+<tr><td>☑</td><td>☐</td><td>☐</td><td>Thread</td></tr>
+<tr><td>☐</td><td>☐</td><td>☑</td><td>Wave</td></tr>
+</table>
+
+You also get to select '''Add to path'''; the build has been tested with this enabled.
+
+=== boost library paths ===
+
+You now need to tell Visual Studio where to find the boost libraries which you have just installed.
+<pre>
+Tools::Options::Projects and Solutions::VC++ Directories::Library Files:
+  $(ProgramFiles)\boost\boost_1_39\lib     <span style="color: red; ">// needs '\' after $(ProgramFiles)</span> 
+Tools::Options::Projects and Solutions::VC++ Directories::Include Files:
+  $(ProgramFiles)\boost\boost_1_39 // needs '\' after $(ProgramFiles)
+</pre>
+You also need to tell the system where to find the boost dlls.
+In the Windows Explorer, left click My Computer and select Properties.
+You can set Advanced::Environment Variables::System Variables::PATH to include <code>C:\Program Files\boost\boost_1_39\lib</code> or copy the DLLs from that directory into e.g. <code>C:\pathins</code> and include <em>that</em> in the path.
+
+=== MSVC "solution" files ===
+You can now start Visual Project, open existing project, and select the SWObjects.sln file in the swobjects directory.
+
+== starting the build ==
+On unix, it's simple; select the tool you want, e.g. STtransformer, and type:
+<pre>
+make bin/sparql
+</pre>
+
+On Windows, Visual Studio has a list of projects. First build libSWObjects (building another project would in theory see the dependancy on libSWObjects, but not the generated parser header files), then the tool you want.
+
+= Errors Messages =
+Here are a bunch of errors and the corresponding fixes:
+
+== *Parser.ypp errors ==
+<pre>
+lib/MapSetParser/MapSetParser.ypp:49:2: error: #endif without #if
+lib/MapSetParser/MapSetParser.ypp:50:1: error: unterminated #ifndef
+In file included from lib/MapSetParser/MapSetParser.ypp:176:
+...
+</pre>
+indicates that you are probably running Bison2. As Bison1 is still the most
+common (and comes with CygWin), the parsers are set up to use Bison1. You can
+install an earlier Bison, or change the section marker lines matching
+<pre>
+%{ /*** C/C++ Declarations ***/
+</pre>
+and the corresponding end-of-section markers ("%}") to the Bison2 pattern
+"%code requires { ... }
+
+
+== missing *Scanner.hpp ==
+<pre>
+t:\lib\sparqlfedparser\sparqlfedparser.ypp(221) : fatal error C1083: Cannot open include file: '../SPARQLfedScanner.hpp': No such file or directory
+</pre>
+Selecting "Rebuild" in Visual Studio causes it to delete the Scanner.hpp files. You need to get them from the distribution again.
+
+
+== "unable to locate component" ==
+Windows looks for DLLs in the %PATH%. Errors like
+<pre>
+The application has failed to start because boost_unit_test_framework-vc80-mt-gd-1_39.dll was not found. Re-installing the application may fix this problem.
+</pre>
+indicate that a DLL (in this case a boost DLL) is not in the path. Any of the
+following will work to place your boost DLLs in the path:
+  edit the path in your shell (set PATH=%PATH%;C:\Program Files\boost\boost_1.39\lib)
+  edit the path for the system (right click My Computer, select properties::Advanced::Environment Variables::System Variables); don't forget to inlcude a ';' between path components.
+  copy the DLL (for instance, from C:\Program Files\boost\boost_1.39\lib) to the working directory
+  copy (shortcuts to) the DLL to some directory and add it to the path.
+
+
+== "suggest parentheses around" warning ==
+<pre>
+lib/SPARQLfedParser/position.hh: In function ‘bool w3c_sw::operator==(const w3c_sw::position&, const w3c_sw::position&)’:
+lib/SPARQLfedParser/position.hh:136: warning: suggest parentheses around && within ||
+</pre>
+/usr/local/share/bison/location.cc should have extra parens around an "&&":
+s/       || pos1.filename && pos2.filename && *pos1.filename == *pos2.filename)
+ /       || (pos1.filename && pos2.filename && *pos1.filename == *pos2.filename))
+ /
+
+
+== Bison 2 vs. Bison 1 ==
+The biggest challenge in compiling is which version of Bison you are using.
+Bison 2 is not backwards compatible with Bison 1 and these instructions assume
+Bisone 2. See <a href="#e_bison_code_directive">bison code directive</a> for instructions on compiling with Bison 1. While you are playig with the bison issues on unix, you can force compilation with
+  make -k -Wlib/SPARQLfedParser/SPARQLfedParser.ypp t_DAWG
+and on windows you can select SWObjects::
+
+Do not use the flex on http://gnuwin32.sourceforge.net/packages/flex.htm as it is badly out of date.
+
+== bison code directive ==
+<pre>
+bison -o lib/SPARQLfedParser/SPARQLfedParser.cpp lib/SPARQLfedParser/SPARQLfedParser.ypp
+lib/SPARQLfedParser/SPARQLfedParser.ypp:50.1-5: invalid directive: `%code'
+lib/SPARQLfedParser/SPARQLfedParser.ypp:50.7-14: syntax error, unexpected identifier
+</pre>
+means you're using bison 1 instead of bison 2. You can change
+<pre>
+%code requires { /*** C/C++ Declarations ***/
+</pre>
+to 
+<pre>
+%{ /*** C/C++ Declarations ***/
+</pre>
+and the corresponding close brace (after the closing of namespace w3c_sw)
+<pre>
+} // namespace w3c_sw
+
+}
+
+ /*** BEGIN SPARQLfed - Change the grammar's tokens below ***/
+</pre>
+to "%}".
+[[Media:Example.ogg]]
