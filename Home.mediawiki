@@ -1,0 +1,38 @@
+[[Image:MediaWikiSidebarLogo.png]] <big>'''SWObjects Semantic Web Library'''</big>
+
+This library provides general support for Semantic Web applications, including:
+* SPARQL Query
+* SPARQL Update
+* Rdf2RDB (access to relational databases)
+* SWxform (rule-based query and data transformation)
+
+[http://sourceforge.net/project/platformdownload.php?group_id=250470 <big>Download</big>] | 
+[http://sourceforge.net/project/project_donations.php?group_id=250470 <big>Donate</big>] |
+[http://sourceforge.net/projects/swobjects/ <big>Details/discussion</big>] | 
+[http://sourceforge.net/support/getsupport.php?group_id=250470 <big>Get support</big>] |
+[[Join]] SWObjects project |
+[mailto:eric+sourceforge@w3.org <big>Contact administrator</big>]
+
+== Supported Platforms ==
+* Linux
+* Mac
+* Win32
+
+== Getting started ==
+* [[Compilation]] Instructions
+* [[Installation]] of pre-built packages
+* [[Connecting to a Relational DB]]
+* [[Query Transformation Through Rules]]
+* [[Data Wiki]]
+* [[Writing Unit Tests]]
+
+== Functions ==
+* [http://www.w3.org/TR/rdf-sparql-query/ SPARQL Query]
+** [[SPARQL Extensions]]
+* [http://www.w3.org/TR/rdf-sparql-protocol/ SPARQL web server]
+* [http://www.w3.org/2008/07/MappingRules/ SQL Mapping]
+
+== Demos ==
+This package has been used to demonstrate Semantic Web features, including:
+* [http://mouni.local/2009/08/7tmdemo 7tm protein-receptor interactions] - a demonstration of SPARQL query federation between [http://dbpedia.org/sparql], RDFa and local databases.
+* [http://hcls.deri.org/coi/demo/ Patient recruitment for clinical studies] - [[Constraint Injection|injects constraints]] into queries reflecting security policies expressed as RDF rules.
