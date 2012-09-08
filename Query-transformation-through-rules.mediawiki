@@ -1,0 +1,311 @@
+SWObjects was designed as a query transformation and execution engine. In many cases, we wish to query a virtual graph, created by some rules applied to some other (potentially virtual) graph. Some of these graphs may be the [http://www.w3.org/2001/sw/rdb2rdf/directGraph/ direct graph] implied by a relational database; in this case, the final query is transformed to SQL and performed against a database like mysql or postgresql.
+
+= Example =
+
+The following example is taken from the first example in [http://www.w3.org/2001/sw/rdb2rdf/directGraph/#lead-ex A Direct Mapping of Relational Data to RDF]. The following mapping rule expresses this data as FOAF:
+
+== Emp_TaskToFoaf.map ==
+
+  PREFIX foaf: <<nowiki>http://xmlns.com/foaf/0.1/</nowiki>>
+  PREFIX empP: <<nowiki>http://hr.example/DB/Employee#</nowiki>>
+  PREFIX task: <<nowiki>http://hr.example/DB/Task#</nowiki>>
+  SHAREDVARS DRACONIAN
+  INTERSECTION {<Emp_TaskToFoaf>}?emp {<Emp_TaskToFoaf>}?man
+  <Emp_TaskToFoaf> 
+    CONSTRUCT { ?emp  foaf:last_name  ?wname .
+               ?emp  foaf:knows      ?man .
+               ?man  foaf:last_name  ?mname }
+    WHERE { ?emp  empP:lastName   ?wname .
+           ?pair task:drone      ?emp .
+           ?pair task:manager    ?man .
+           ?man  empP:lastName   ?mname }
+
+== two.rq ==
+
+Given a user query
+
+  PREFIX foaf: <<nowiki>http://xmlns.com/foaf/0.1/</nowiki>>
+  PREFIX xsd: <<nowiki>http://www.w3.org/2001/XMLSchema#</nowiki>>
+  SELECT ?lname {
+    ?who  foaf:last_name    ?lname .
+    ?who  foaf:knows        ?whom  .
+    ?whom  foaf:knows        ?whom2  .
+    ?whom2 foaf:last_name    'Smith'^^xsd:string }
+
+== Execution ==
+
+The mapping algorithms can be invoked from the command line tool <code>sparql</code>:
+
+  sparql -8 --debug 1 -npm Emp_TaskToFoaf.map two.rq
+
+* -8 : unicode box characters
+* --debug 1 : set debug level to 1 (currently any non-zero value is the same)
+* -n : no execute -- don't run the query.
+* -p : print the final query.
+* Emp_TaskToFoaf.map : SPIN rules file (above) to create the virtual graph with FOAF arcs.
+* two.rq : a query (above) which is satisfied by two invokations of Emp_TaskToFoaf.map.
+
+== Debugging output ==
+
+  Debug level: 1.
+  Queued reading default map from Emp_TaskToFoaf.map.
+  Query resource: two.rq.
+  Switching to utf-8.
+  Execution suppressed.
+  + Stream constructed to read file Emp_TaskToFoaf.map.
+
+=== Mapping Rule ===
+
+Emp_TaskToFoaf.map has one rule in it, labeled <Emp_TaskToFoaf>.
+
+  adding rule: <Emp_TaskToFoaf> {
+    ?emp <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?wname .
+    ?pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?emp .
+    ?pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?man .
+    ?man <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?mname .
+  }
+   => {
+    ?emp <<nowiki>http://xmlns.com/foaf/0.1/last_name</nowiki>> ?wname .
+    ?emp <<nowiki>http://xmlns.com/foaf/0.1/knows</nowiki>> ?man .
+    ?man <<nowiki>http://xmlns.com/foaf/0.1/last_name</nowiki>> ?mname .
+  }
+  + Stream constructed to read file two.rq.
+  Transforming user query by applying 1 rule maps.
+
+=== Walking the Query ===
+
+The query mapper visits each graph pattern in the user's query. In this case, there is only one graph pattern, a basic graph pattern with four triple patterns.
+
+  transforming bgp: {
+    ?who <<nowiki>http://xmlns.com/foaf/0.1/last_name</nowiki>> ?lname .
+    ?who <<nowiki>http://xmlns.com/foaf/0.1/knows</nowiki>> ?whom .
+    ?whom <<nowiki>http://xmlns.com/foaf/0.1/knows</nowiki>> ?whom2 .
+    ?whom2 <<nowiki>http://xmlns.com/foaf/0.1/last_name</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>  .
+  }
+
+=== Possible Mappings ===
+
+There are four possible ways that the mapping rule can be instantiated to produce the graph pattern in the user's query.
+
+   -> [[
+     alternative: <Emp_TaskToFoaf>
+     ┌────────┬────────┬────────┬───────┬────────────────────────────────────────────────────┐
+     │ ?emp   │ ?man   │ ?mname │ ?pair │ ?wname                                             │
+     │   ?who │  ?whom │     -- │    -- │                                             ?lname │
+     │  ?whom │ ?whom2 │     -- │    -- │                                                 -- │
+     │ ?whom2 │     -- │     -- │    -- │ "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> │
+     └────────┴────────┴────────┴───────┴────────────────────────────────────────────────────┘
+     bindings: {?emp=?who, ?man=?whom, ?wname=?lname} instantiate as:
+        ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+        ?_Emp_TaskToFoaf_0_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+        ?_Emp_TaskToFoaf_0_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_0_mname .
+     bindings: {?emp=?whom, ?man=?whom2} instantiate as:
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_1_wname .
+        ?_Emp_TaskToFoaf_1_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+        ?_Emp_TaskToFoaf_1_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+        ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_1_mname .
+     bindings: {?emp=?whom2, ?wname="Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>} instantiate as:
+        ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> .
+        ?_Emp_TaskToFoaf_2_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom2 .
+        ?_Emp_TaskToFoaf_2_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?_Emp_TaskToFoaf_2_man .
+        ?_Emp_TaskToFoaf_2_man <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_2_mname .
+
+=== Sample Mapped Solution ===
+
+The possible invocations of rules produce a set of ways the query could be mapped to the antecedent to the rules. The query solution is the union of these mappings. Below is one example mapping:
+
+  UNION
+     alternative: <Emp_TaskToFoaf>
+     ┌───────┬────────┬────────────────────────────────────────────────────┬───────┬────────┐
+     │ ?emp  │ ?man   │ ?mname                                             │ ?pair │ ?wname │
+     │  ?who │  ?whom │                                                 -- │    -- │ ?lname │
+     │ ?whom │ ?whom2 │ "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> │    -- │     -- │
+     └───────┴────────┴────────────────────────────────────────────────────┴───────┴────────┘
+     bindings: {?emp=?who, ?man=?whom, ?wname=?lname} instantiate as:
+        ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+        ?_Emp_TaskToFoaf_3_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+        ?_Emp_TaskToFoaf_3_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_3_mname .
+     bindings: {?mname="Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>, ?emp=?whom, ?man=?whom2} instantiate as:
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_4_wname .
+        ?_Emp_TaskToFoaf_4_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+        ?_Emp_TaskToFoaf_4_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+        ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> .
+
+In the above mapping, two invocations the <code><Emp_TaskToFoaf><code> rule provided all of the triples for the user query. The invocations were reallized as an antecedent query by invoking the rule body, with fresh variables invented for the body variables which were not bound in the rule head.
+
+  UNION
+     alternative: <Emp_TaskToFoaf>
+     ┌────────┬────────┬────────┬───────┬────────────────────────────────────────────────────┐
+     │ ?emp   │ ?man   │ ?mname │ ?pair │ ?wname                                             │
+     │ ?whom2 │   ?who │ ?lname │    -- │ "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> │
+     │   ?who │  ?whom │     -- │    -- │                                                 -- │
+     │  ?whom │ ?whom2 │     -- │    -- │                                                 -- │
+     └────────┴────────┴────────┴───────┴────────────────────────────────────────────────────┘
+     bindings: {?mname=?lname, ?emp=?whom2, ?man=?who, ?wname="Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>} instantiate as:
+        ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> .
+        ?_Emp_TaskToFoaf_5_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom2 .
+        ?_Emp_TaskToFoaf_5_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?who .
+        ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+     bindings: {?emp=?who, ?man=?whom} instantiate as:
+        ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_6_wname .
+        ?_Emp_TaskToFoaf_6_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+        ?_Emp_TaskToFoaf_6_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_6_mname .
+     bindings: {?emp=?whom, ?man=?whom2} instantiate as:
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_7_wname .
+        ?_Emp_TaskToFoaf_7_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+        ?_Emp_TaskToFoaf_7_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+        ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_7_mname .
+  UNION
+     alternative: <Emp_TaskToFoaf>
+     ┌───────┬────────┬────────────────────────────────────────────────────┬───────┬────────┐
+     │ ?emp  │ ?man   │ ?mname                                             │ ?pair │ ?wname │
+     │    -- │   ?who │                                             ?lname │    -- │     -- │
+     │  ?who │  ?whom │                                                 -- │    -- │     -- │
+     │ ?whom │ ?whom2 │ "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> │    -- │     -- │
+     └───────┴────────┴────────────────────────────────────────────────────┴───────┴────────┘
+     bindings: {?mname=?lname, ?man=?who} instantiate as:
+        ?_Emp_TaskToFoaf_8_emp <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_8_wname .
+        ?_Emp_TaskToFoaf_8_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?_Emp_TaskToFoaf_8_emp .
+        ?_Emp_TaskToFoaf_8_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?who .
+        ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+     bindings: {?emp=?who, ?man=?whom} instantiate as:
+        ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_9_wname .
+        ?_Emp_TaskToFoaf_9_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+        ?_Emp_TaskToFoaf_9_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_9_mname .
+     bindings: {?mname="Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>, ?emp=?whom, ?man=?whom2} instantiate as:
+        ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_10_wname .
+        ?_Emp_TaskToFoaf_10_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+        ?_Emp_TaskToFoaf_10_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+        ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>> .
+  ]]
+
+=== As SPARQL Algebra ===
+
+The debugging output includes a view of the final query expressed in the SPARQL Algebra.
+
+  <Query_algebra>
+  SELECT ?lname 
+  (union
+    (bgp
+      (triple ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname)
+      (triple ?_Emp_TaskToFoaf_0_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who)
+      (triple ?_Emp_TaskToFoaf_0_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_0_mname)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_1_wname)
+      (triple ?_Emp_TaskToFoaf_1_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom)
+      (triple ?_Emp_TaskToFoaf_1_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2)
+      (triple ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_1_mname)
+      (triple ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>)
+      (triple ?_Emp_TaskToFoaf_2_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom2)
+      (triple ?_Emp_TaskToFoaf_2_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?_Emp_TaskToFoaf_2_man)
+      (triple ?_Emp_TaskToFoaf_2_man <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_2_mname)
+    )
+    (bgp
+      (triple ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname)
+      (triple ?_Emp_TaskToFoaf_3_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who)
+      (triple ?_Emp_TaskToFoaf_3_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_3_mname)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_4_wname)
+      (triple ?_Emp_TaskToFoaf_4_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom)
+      (triple ?_Emp_TaskToFoaf_4_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2)
+      (triple ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>)
+    )
+    (bgp
+      (triple ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>)
+      (triple ?_Emp_TaskToFoaf_5_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom2)
+      (triple ?_Emp_TaskToFoaf_5_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?who)
+      (triple ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname)
+      (triple ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_6_wname)
+      (triple ?_Emp_TaskToFoaf_6_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who)
+      (triple ?_Emp_TaskToFoaf_6_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_6_mname)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_7_wname)
+      (triple ?_Emp_TaskToFoaf_7_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom)
+      (triple ?_Emp_TaskToFoaf_7_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2)
+      (triple ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_7_mname)
+    )
+    (bgp
+      (triple ?_Emp_TaskToFoaf_8_emp <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_8_wname)
+      (triple ?_Emp_TaskToFoaf_8_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?_Emp_TaskToFoaf_8_emp)
+      (triple ?_Emp_TaskToFoaf_8_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?who)
+      (triple ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname)
+      (triple ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_9_wname)
+      (triple ?_Emp_TaskToFoaf_9_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who)
+      (triple ?_Emp_TaskToFoaf_9_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_9_mname)
+      (triple ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_10_wname)
+      (triple ?_Emp_TaskToFoaf_10_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom)
+      (triple ?_Emp_TaskToFoaf_10_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2)
+      (triple ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>)
+    )
+  )
+  </Query_algebra>
+
+=== Output ===
+
+The output is a SPARQL query which, when performed over the input RDF graph, which give the same solutions as would the user query performed over the inferred graph.
+
+  Final query: .
+  SELECT ?lname 
+  WHERE
+  {
+    {
+      ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+      ?_Emp_TaskToFoaf_0_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+      ?_Emp_TaskToFoaf_0_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_0_mname .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_1_wname .
+      ?_Emp_TaskToFoaf_1_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+      ?_Emp_TaskToFoaf_1_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+      ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_1_mname .
+      ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>  .
+      ?_Emp_TaskToFoaf_2_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom2 .
+      ?_Emp_TaskToFoaf_2_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?_Emp_TaskToFoaf_2_man .
+      ?_Emp_TaskToFoaf_2_man <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_2_mname .
+    }
+  UNION
+    {
+      ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+      ?_Emp_TaskToFoaf_3_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+      ?_Emp_TaskToFoaf_3_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_3_mname .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_4_wname .
+      ?_Emp_TaskToFoaf_4_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+      ?_Emp_TaskToFoaf_4_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+      ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>  .
+    }
+  UNION
+    {
+      ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>  .
+      ?_Emp_TaskToFoaf_5_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom2 .
+      ?_Emp_TaskToFoaf_5_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?who .
+      ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+      ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_6_wname .
+      ?_Emp_TaskToFoaf_6_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+      ?_Emp_TaskToFoaf_6_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_6_mname .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_7_wname .
+      ?_Emp_TaskToFoaf_7_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+      ?_Emp_TaskToFoaf_7_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+      ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_7_mname .
+    }
+  UNION
+    {
+      ?_Emp_TaskToFoaf_8_emp <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_8_wname .
+      ?_Emp_TaskToFoaf_8_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?_Emp_TaskToFoaf_8_emp .
+      ?_Emp_TaskToFoaf_8_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?who .
+      ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?lname .
+      ?who <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_9_wname .
+      ?_Emp_TaskToFoaf_9_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?who .
+      ?_Emp_TaskToFoaf_9_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_9_mname .
+      ?whom <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> ?_Emp_TaskToFoaf_10_wname .
+      ?_Emp_TaskToFoaf_10_pair <<nowiki>http://hr.example/DB/Task#drone</nowiki>> ?whom .
+      ?_Emp_TaskToFoaf_10_pair <<nowiki>http://hr.example/DB/Task#manager</nowiki>> ?whom2 .
+      ?whom2 <<nowiki>http://hr.example/DB/Employee#lastName</nowiki>> "Smith"^^<<nowiki>http://www.w3.org/2001/XMLSchema#string</nowiki>>  .
+    }
+  }
