@@ -1,0 +1,5 @@
+The <code>sparql</code> executable can be used as a data wiki:
+
+  sparql -i db.trig --serve http://localhost:8073/SPARQL
+
+This will read from a file <code>db.trig</code> and offer both a SPARQL protocol and an HTML interface.
