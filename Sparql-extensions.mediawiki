@@ -1,16 +1,1 @@
-This is a list of extensions to the SWObjects SPARQL implementation.
 
-= Grammar Extensions =
-
-* list accessors:
-** starts(n-args) - match a list which starts with these args: <code>_:flag <colors> starts("blue", "white") .</code> | <code>_:flag <colors> starts(?c1, ?c2) .</code>
-** ends(n-args)
-** set(n-args)
-* select un-named expression - <code>SELECT ?name (?a + ?b) WHERE ...</code>
-
-= Extension Functions =
-
-* <em id="cincat">concat</em> - n-args - concatonate the lexical value of all of the arguments.
-
-== LDP Extension Functions ==
-* <em id="host">host</em>(resourceStem, collectionHead, pageSize) - invent a name and add it to a collection.
