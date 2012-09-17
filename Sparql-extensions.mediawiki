@@ -10,6 +10,8 @@ This is a list of extensions to the SWObjects SPARQL implementation.
 
 = Extension Functions =
 
+* <em>test</em>
+
 * <em id="cincat">concat</em> - n-args - concatonate the lexical value of all of the arguments.
 
 == LDP Extension Functions ==
