@@ -1,8 +1,8 @@
-Schema development, migration and evolution require you to break or augment graphs. If the consumers of your queries can be characterized by queries, you can record a set of queries and expected results to act as <em>validators</em>. The <code>sparql</code> executable's <code>--compare</code> feature allows you to execute queries, produce results, and compare those results against reference results.
+Schema development, migration and evolution require you to break or augment graphs. If the consumers of your queries can be characterized by queries, you can record a set of queries and expected results to act as ''validators''. The <code>sparql</code> executable's <code>--compare</code> feature allows you to execute queries, produce results, and compare those results against reference results.
 
 == Creating Reference Results ==
 
-While the <code>--compare</code> function takes many results formats, probably the simplest to manage is the <em>SRT</em> format, which looks like the standard output from a database query tool like MySQL. To see this format, load <code>sparql</code> with some initial data about itself (<code>-D</code>) and execute a trivial query:
+While the <code>--compare</code> function takes many results formats, probably the simplest to manage is the ''SRT'' format, which looks like the standard output from a database query tool like MySQL. To see this format, load <code>sparql</code> with some initial data about itself (<code>-D</code>) and execute a trivial query:
 
   SPARQL -D -e "SELECT ?s ?p { ?s ?p <http://usefulinc.com/ns/doap#Project> }"
 
