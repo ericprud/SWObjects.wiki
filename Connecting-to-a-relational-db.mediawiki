@@ -33,7 +33,7 @@ Create a simple database called <code>education</code>:
 
 This tells the server to start on port 8888, that the query endpoint is <code>/SPARQL</code>, that the <em>stem URI</em> (described later) is <code>http://foo.example/ed/</code>, and that it can find your database on localhost in a database called education. Note that <span style="color: #f00;">user:password</span> will have to be replaced for your access credentials.
 
-You can now point your browser at <code>http://localhost:8888/<code> and ask questions like:
+You can now point your browser at <code>http://localhost:8888/</code> and ask questions like:
 
 == Queries ==
 
