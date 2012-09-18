@@ -28,7 +28,7 @@ This library provides general support for Semantic Web applications, including:
 
 == Functions ==
 * [http://www.w3.org/TR/rdf-sparql-query/ SPARQL Query]
-** [[SPARQL Extensions]]
+* [[SPARQL Extensions]]
 * [http://www.w3.org/TR/rdf-sparql-protocol/ SPARQL web server]
 * [http://www.w3.org/2008/07/MappingRules/ SQL Mapping]
 
