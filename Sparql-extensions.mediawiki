@@ -3,10 +3,10 @@ This is a list of extensions to the SWObjects SPARQL implementation.
 = Grammar Extensions =
 
 * list accessors:
-** starts(n-args) - match a list which starts with these args: <code>_:flag <colors> starts("blue", "white") .</code> | <code>_:flag <colors> starts(?c1, ?c2) .</code>
-** ends(n-args)
-** set(n-args)
-* select un-named expression - <code>SELECT ?name (?a + ?b) WHERE ...</code>
+** <span id="starts">starts</span>(n-args) - match a list which starts with these args: <code>_:flag <colors> starts("blue", "white") .</code> | <code>_:flag <colors> starts(?c1, ?c2) .</code>
+** <span id="ends">ends</span>(n-args)
+** <span id="set">set</span>(n-args)
+* <span id="select_unnamed_expression">select un-named expression</span> - <code>SELECT ?name (?a + ?b) WHERE ...</code>
 
 = Extension Functions =
 
@@ -14,4 +14,4 @@ This is a list of extensions to the SWObjects SPARQL implementation.
 
 = LDP Extension Functions =
 
-* ''host'' (resourceStem, collectionHead, pageSize) - invent a name and add it to a collection.
+* ''<span id="host">host</span>'' (resourceStem, collectionHead, pageSize) - invent a name and add it to a collection.
