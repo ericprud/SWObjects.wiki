@@ -10,7 +10,7 @@ This is a list of extensions to the SWObjects SPARQL implementation.
 
 = Extension Functions =
 
-* <div id="concat"></div>''concat'' - n-args - concatonate the lexical value of all of the arguments.
+* <div id="concat"/>''concat'' - n-args - concatonate the lexical value of all of the arguments.
 
 = LDP Extension Functions =
 
