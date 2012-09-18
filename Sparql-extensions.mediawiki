@@ -10,8 +10,8 @@ This is a list of extensions to the SWObjects SPARQL implementation.
 
 = Extension Functions =
 
-* <em id="cincat">concat</em> - n-args - concatonate the lexical value of all of the arguments.
+* ''concat'' - n-args - concatonate the lexical value of all of the arguments.
 
 = LDP Extension Functions =
 
-* <em id="host">host</em>(resourceStem, collectionHead, pageSize) - invent a name and add it to a collection.
+* ''host'' (resourceStem, collectionHead, pageSize) - invent a name and add it to a collection.
