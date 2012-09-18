@@ -80,7 +80,7 @@ Tools::Options::Projects and Solutions::VC++ Directories::Include Files:
 </pre>
 You also need to tell the system where to find the boost dlls.
 In the Windows Explorer, left click My Computer and select Properties.
-You can set Advanced::Environment Variables::System Variables::PATH to include <code>C:\Program Files\boost\boost_1_39\lib</code> or copy the DLLs from that directory into e.g. <code>C:\pathins</code> and include <em>that</em> in the path.
+You can set Advanced::Environment Variables::System Variables::PATH to include <code>C:\Program Files\boost\boost_1_39\lib</code> or copy the DLLs from that directory into e.g. <code>C:\pathins</code> and include ''that'' in the path.
 
 === MSVC "solution" files ===
 You can now start Visual Project, open existing project, and select the SWObjects.sln file in the swobjects directory.
