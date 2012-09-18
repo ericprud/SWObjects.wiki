@@ -175,5 +175,8 @@ and the corresponding close brace (after the closing of namespace w3c_sw)
 
  /*** BEGIN SPARQLfed - Change the grammar's tokens below ***/
 </pre>
-to "%}".
+to 
+<pre>
+"%}".
+</pre>
 [[Media:Example.ogg]]
