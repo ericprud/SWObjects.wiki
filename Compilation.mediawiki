@@ -42,6 +42,7 @@ The flex templates generate <code>suggest parentheses around ‘&&’ within ‘
 == Boost ==
 
 '''<span id="deb-boost">Debian</span>''': ''apt-get install libboost-dev''.  If you elect to build boost, you can:
+* install libbz2-dev
 * download a recent version of boost (most recently tested is [http://sourceforge.net/projects/boost/files/boost/1.49.0/ 1.49])
 * uncompress it, cd to the new dir, pick some install directory; I use libboost.inst, and issue this command to start the compilation:
   ./bootstrap.sh --prefix=../libboost.inst --exec-prefix=../libboost.inst \
