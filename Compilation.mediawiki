@@ -42,9 +42,15 @@ The flex templates generate <code>suggest parentheses around ‘&&’ within ‘
 == Boost ==
 
 '''<span id="deb-boost">Debian</span>''': ''apt-get install libboost-dev''.  If you elect to build boost, you can:
-
 * download a recent version of boost (most recently tested is [http://sourceforge.net/projects/boost/files/boost/1.49.0/ 1.49])
-* uncompress it, cd to the new dir, 
+* uncompress it, cd to the new dir, pick some install directory; I use libboost.inst, and issue this command to start the compilation:
+  ./bootstrap.sh --prefix=../libboost.inst --exec-prefix=../libboost.inst \
+  --libdir=../libboost.inst/lib --includedir=../libboost.inst/include \
+  --without-icu && ./b2 install
+* edit the CONFIG file in the root of the SWObjects checkout to add paths to the boost dir:
+  INCLUDES=-I../libboost.inst/include
+  LIBS=-L../libboost.inst/lib
+  LD_LIBRARY_PATH=../libboost.inst/lib
 <br/>
 '''<span id="win-boost">Windows</span>''': Run the [http://www.boostpro.com/download boostpro installer], accept defaults for download source, and in the 4th dialog, select a version of Visual Studo and the ''Multithreaded'' and ''Multithreaded debug'' [http://www.boost.org/doc/libs/1_44_0/more/getting_started/unix-variants.html#library-naming variants]. This installer doesn't know what you've already installed (you have to keep track) and no ETA (maybe 20 mininutes downloading over a cable modem, 5 minutes unpacking). The libraries have been tested with Visual Studio 2005/MSVC++8.0 and Visual Studio 2008/MSVC++9.0. ''Help::About Visual Studio'' will tell you the version of the C++ compiler you are running.<br/>
 You can minimize the time (5 mins) and space (275M): in the 5th dialog, expand e.g. Boos Filesystem/VC8.0 and select Multithreaded (debug) DLL.
