@@ -19,7 +19,7 @@ This library provides general support for Semantic Web applications, including:
 * Win32
 
 == Getting started ==
-* [[Compilation]] Instructions
+* [[Compilation]] and [[Testing]] Instructions
 * [[Installation]] of pre-built packages
 * [[Connecting to a Relational DB]]
 * [[Query Transformation Through Rules]]
