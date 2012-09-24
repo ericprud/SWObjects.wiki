@@ -9,13 +9,17 @@ There are many specialized tests in SWObjects, coming from different authorities
 ## <a id="SPARQL1.1">SPARQL 1.1</a>
 
 ## <a id="DM">Direct Mapping</a>
+Check out the tests with subversion:
+
+    hg -q clone https://dvcs.w3.org/hg/rdb2rdf-tests tests/rdb2rdf-tests
+
 The Direct Mapping tests invoke ''bin/dm-materialize'' on any of these databases:
 * [MySQL](#MySQL)
 * [Postgres](#Postgres)
 * [Oracle](#Oracle)
 
 ### <a id="MySQL">MySQL</a>
-Presuming administrative access by the user "root":
+Create a user DM (presuming administrative access by the user "root"):
 
     mysqladmin -u root create DM
     mysql -u root DM -e "CREATE USER 'DM'@'localhost' IDENTIFIED BY 'DM';"
