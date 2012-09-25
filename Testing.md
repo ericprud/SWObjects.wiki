@@ -23,6 +23,7 @@ Create a user DM (presuming administrative access by the user "root"):
 
     mysqladmin -u root create DM
     mysql -u root DM -e "CREATE USER 'DM'@'localhost' IDENTIFIED BY 'DM';"
+    mysql -u root DM -e "GRANT SELECT ON db_base.* TO db_user@'localhost' IDENTIFIED BY 'db_passwd';"
 
 ### <a id="Postgres">Postgres</a>
 
