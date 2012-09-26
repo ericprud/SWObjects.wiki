@@ -21,7 +21,7 @@ The Direct Mapping tests invoke ''bin/dm-materialize'' on any of these databases
 ### <a id="MySQL">MySQL</a>
 Create a user DM (presuming administrative access by the user "root"):
 
-    mysqladmin -u root create DM
+    mysqladmin -u root --default-character-set utf8 create DM
     mysql -u root DM -e "CREATE USER 'DM'@'localhost' IDENTIFIED BY 'DM';"
     mysql -u root DM -e "GRANT SELECT ON db_base.* TO db_user@'localhost' IDENTIFIED BY 'db_passwd';"
 
