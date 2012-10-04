@@ -96,6 +96,21 @@ You can set Advanced::Environment Variables::System Variables::PATH to include <
 === MSVC "solution" files ===
 You can now start Visual Project, open existing project, and select the SWObjects.sln file in the swobjects directory.
 
+== cryptopp ==
+For hashing and crypto functions, you'll need [http://www.cryptopp.com/#download cryptopp]. These instructions worked for version 5.6.1:
+
+  download the [http://www.cryptopp.com/cryptopp561.zip zip]
+  unzip it in a newly-created directory, e.g. your Downloads/cryptopp561 directory if you're lazy.
+  cd to the new directory Downloads/cryptopp561
+  cryptopp ships with a Makefile called GNUmakefile. The build targets start at line 134.
+  make all (or make test if you'd like to see it count on it's fingers for a couple seconds).
+  return to the SWObjects checkout directory.
+  edit CONFIG
+  set CRYPTLIB (name may change somewhat) to point to the new directory, e.g. CRYPTLIB= ../../Downloads/cryptopp561
+  (note that relative paths work.)
+  ignore the unpleasant warnings about e.g. unsigned < 0 and unconstructed base classes
+  (or fix them and send me the patches to include here to make everyone's lives nicer.)
+
 == starting the build ==
 On unix, it's simple; select the tool you want, e.g. STtransformer, and type:
 <pre>
