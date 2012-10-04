@@ -100,7 +100,7 @@ You can now start Visual Project, open existing project, and select the SWObject
 For hashing and crypto functions, you'll need [http://www.cryptopp.com/#download cryptopp]. These instructions worked for version 5.6.1:
 
   download the [http://www.cryptopp.com/cryptopp561.zip zip]
-  unzip it in a newly-created directory, e.g. your Downloads/cryptopp561 directory if you're lazy.
+  unzip it in a newly-created directory, e.g. Downloads/cryptopp561 directory if you're lazy.
   cd to the new directory Downloads/cryptopp561
   cryptopp ships with a Makefile called GNUmakefile. The build targets start at line 134.
   make all (or make test if you'd like to see it count on it's fingers for a couple seconds).
