@@ -103,6 +103,7 @@ For hashing and crypto functions, you'll need [http://www.cryptopp.com/#download
   unzip it in a newly-created directory, e.g. Downloads/cryptopp561 directory if you're lazy.
   cd to the new directory Downloads/cryptopp561
   cryptopp ships with a Makefile called GNUmakefile. The build targets start at line 134.
+  If you will want to use dynamic library extension functions, uncomment line 4 "# CXXFLAGS += -fPIC".
   make all (or make test if you'd like to see it count on it's fingers for a couple seconds).
   return to the SWObjects checkout directory.
   edit CONFIG
