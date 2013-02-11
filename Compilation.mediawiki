@@ -26,8 +26,10 @@ You can choose the functionality you want, and thereby, the requirements:
 ** hdiutil mount xclode…
 ** sudo installer -pkg /Volumes/Command\ Line\ Tools\ \(…\)/Command\ Line\ Tools\ \(…\).mpkg -target /
 ** hdiutil detach /Volumes/Command\ Line\ Tools\ \(Lion\)/
+* # hopefully you won't already have a /usr/local/ directory
 * ruby -e "$(curl -fsSL https://raw.github.com/mxcl/homebrew/go)"   # per http://mxcl.github.com/homebrew/
 * brew doctor
+* brew install git
 
 
 '''Windows''': See the following sections on getting [[#win-mysql|MySQL]], [[#win-boost|Boost]], [[#win-bison|Bison/Flex]].
