@@ -1,6 +1,6 @@
 Lexing UTF-8
 
-[[http://www.w3.org/TR/turtle/#grammar-production-PN_CHARS_BASE|PN_CHARS_BASE]] is defined in terms of unicode characters. This is trivially converted to a UTF-8 parser by e.g. [[http://www.w3.org/2005/03/23-lex-U|lex-U]]:
+[[http://www.w3.org/TR/turtle/#grammar-production-PN_CHARS_BASE]] is defined in terms of unicode characters. This is trivially converted to a UTF-8 parser by e.g. [[http://www.w3.org/2005/03/23-lex-U]]:
 
 <table>
 <tr><td>AZ</td><td>[A-Z]          </td><td>A-Z          </td><td> [A-Z]<td></tr>
