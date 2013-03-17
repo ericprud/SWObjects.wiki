@@ -33,5 +33,6 @@ Lexing UTF-8
 <tr><td>|[\xF1-\xF3][\x80-\xBF][\x80-\xBF][\x80-\xBF]</td></tr>
 <tr><td>|\xF4([\x80-\x8E][\x80-\xBF][\x80-\xBF]|\x8F([\x80-\xBE][\x80-\xBF]|\xBF[\x80-\xBF]))</td></tr>
 <tr><td>|{ECHAR}|{UCHAR}</td></tr>
+</table>
 
-tested with "
+tested with ascii boundaries "
