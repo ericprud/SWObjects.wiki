@@ -35,4 +35,7 @@ Lexing UTF-8
 <tr><td>|{ECHAR}|{UCHAR}</td></tr>
 </table>
 
-tested with ascii boundaries "
+
+ascii boundaries "\x00\x09!#[]" correspond to "\u0000\u0009\u000b\u000c\u000e\u0021\u0023\u005b\u005d\u007f".
+
+utf-8 boundaries "\u07ff\u0800\u0fff\u1000\ucfff\ud000\ud7ff\ue000\uffff\U00010000\U0003ffff\U00040000\U000fffff\U00100000\U0010ffff" correspond to "\u0080\u07ff\u0800\u0fff\u1000\ucfff\ud000\ud7ff\ue000\uffff\U00010000\U0003ffff\U00040000\U000fffff\U00100000\U0010ffff"
