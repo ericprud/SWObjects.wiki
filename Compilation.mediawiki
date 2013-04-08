@@ -15,7 +15,8 @@ You can choose the functionality you want, and thereby, the requirements:
 </table>
 
 '''Debian''': Installing all of these is fairly trivial: ''sudo apt-get install libboost-dev bison flex libmysqlclient-dev''.<br/>
-'''Mac OS X''': You can [[http://www.macports.org/install.php install MacPorts]] and ''sudo /opt/local/bin/port install boost'' (about 1 hour 'cause MacPorts builds everything from source).<br/>
+'''Mac OS X''': You can [[http://www.macports.org/install.php install MacPorts]] and ''sudo /opt/local/bin/port install boost mysql5-devel'' (about 1 hour 'cause MacPorts builds everything from source).
+Don't forget to edit CONFIG to add /opt/local/include/ and /opt/local/include/mysql5 to the includes, and /opt/local/lib/ and /opt/local/lib/mysql5/mysql to the libs. Make sure to set LINK to DYNAMIC.<br/>
 
 '''Mac using homebrew''' 
 * Connect to https://developer.apple.com/downloads/index.action using someone's borrowed Apple Dev ID.
