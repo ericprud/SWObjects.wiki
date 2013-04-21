@@ -21,6 +21,7 @@ This library provides general support for Semantic Web applications, including:
 == Getting started ==
 * [[Compilation]] and [[Testing]] Instructions
 * [[Installation]] of pre-built packages
+* [[Running a standalone SPARQL endpoint]]
 * [[Connecting to a Relational DB]]
 * [[Query Transformation Through Rules]]
 * [[Data Wiki]]
