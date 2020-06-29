@@ -2,9 +2,9 @@
 
 Start by checking out the swobjects library:
 <pre>
-svn co https://swobjects.svn.sourceforge.net/svnroot/swobjects/trunk swobjects
+git clone https://github.com/ericprud/SWObjects.git
 </pre>
-This checks out the main branch ('''trunk''' in svn parlance) into a newly-created '''swobjects''' directory.
+This checks out the main branch ('''master''' in git parlance) into a newly-created '''swobjects''' directory.
 You can choose the functionality you want, and thereby, the requirements:
 <table>
 <tr><th>core</th><th>SPARQL language</th><th>SQL access</th><th>language extensions</th><th>package</th></tr>
